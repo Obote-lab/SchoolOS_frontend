@@ -50,15 +50,14 @@ export default function App() {
           <Route path="users" element={<UsersPage />} />
           <Route path="users/:id" element={<UserDetailPage />} />
           <Route path="administrators" element={<AdministratorsPage />} />
-          <Route
-            path="administrators/:id"
-            element={<AdministratorDetailPage />}
-          />
+          <Route path="administrators/:id"element={<AdministratorDetailPage />}/>
           <Route path="regions" element={<RegionsPage />} />
           <Route path="audit-logs" element={<AuditLogsPage />} />
           <Route path="branding" element={<BrandingPage />} />
           <Route path="settings" element={<SystemSettingsPage />} />
           <Route path="analytics" element={<AnalyticsPage />} />
+          {/* Roles and Access */}
+          <Route path="roles" element={<RolesAccessPage />} />
         </Route>
 
         {/* Regional Admin (SIBLING of /system, not child) */}
@@ -99,6 +98,7 @@ export default function App() {
               />
             }
           />
+
           <Route path="settings" element={<RegionalSettingsPage />} />
           <Route
             path="help"
@@ -109,8 +109,6 @@ export default function App() {
               />
             }
           />
-
-          <Route path="roles" element={<RolesAccessPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/login" replace />} />

@@ -52,7 +52,7 @@ export default function AdministratorDetailPage() {
 
   useEffect(() => {
     load();
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id]);
 
   async function handleLockToggle() {
     if (!user) return;
