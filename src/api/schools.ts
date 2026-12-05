@@ -26,14 +26,52 @@ export type OnboardingStatus =
     | "archived";
 
 /** List / search row */
+// export interface SchoolListItem {
+//     id: string;
+//     school_name: string | null;
+//     school_code: string | null;
+//     county: string | null;
+//     school_type: SchoolType;
+//     school_category: SchoolCategory;
+//     is_active: boolean;
+// }
+
+// Add to SchoolListItem
 export interface SchoolListItem {
-    id: string;
-    school_name: string | null;
-    school_code: string | null;
-    county: string | null;
-    school_type: SchoolType;
-    school_category: SchoolCategory;
-    is_active: boolean;
+  id: string;
+  school_name: string | null;
+  school_code: string | null;
+  county: string | null;
+  school_type: SchoolType;
+  school_category: SchoolCategory;
+  is_active: boolean;
+  // New fields (after backend serializer update)
+  onboarding_status?: OnboardingStatus;
+  onboarding_progress?: number;
+  subscription_tier?: string | null;
+  trial_start_date?: string | null;
+  trial_end_date?: string | null;
+  is_in_trial?: boolean;
+  trial_days_remaining?: number | null;
+  needs_onboarding_attention?: boolean;
+  principal_name?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface SchoolStatistics {
+  total_schools: number;
+  active_schools: number;
+  total_capacity: number;
+  total_enrollment: number;
+  total_vacancies: number;
+  overall_enrollment_rate: number;
+  by_type: { school_type: string; count: number }[];
+  by_category: { school_category: string; count: number }[];
+  by_county_top10: { county: string; count: number; enrollment: number }[];
+  by_onboarding?: { onboarding_status: string; count: number }[];
+  by_subscription?: { subscription_tier: string; count: number }[];
+  in_trial?: number;
 }
 
 export interface OnboardingChecklist {
@@ -215,35 +253,37 @@ export function schoolCategoryLabel(value: string): string {
 const BASE = "/api/v1/schools/schools";
 
 export const schoolsAPI = {
-    /** Paginated list */
-    list: (params?: SchoolListParams) =>
-        api.get<PaginatedResponse<SchoolListItem> | SchoolListItem[]>(BASE + "/", {
-        params,
-        }),
+  /** Paginated list */
+  list: (params?: SchoolListParams) =>
+    api.get<PaginatedResponse<SchoolListItem> | SchoolListItem[]>(BASE + "/", {
+      params,
+    }),
 
-    /** Search action (q, county, school_type, category) */
-        search: (params?: SchoolListParams) =>
-        api.get<PaginatedResponse<SchoolListItem> | SchoolListItem[]>(
-        `${BASE}/search/`,
-        {
-            params: {
-            q: params?.search,
-            county: params?.county,
-            school_type: params?.school_type || undefined,
-            category: params?.category || undefined,
-            page: params?.page,
-            page_size: params?.page_size,
-            },
+  /** Search action (q, county, school_type, category) */
+  search: (params?: SchoolListParams) =>
+    api.get<PaginatedResponse<SchoolListItem> | SchoolListItem[]>(
+      `${BASE}/search/`,
+      {
+        params: {
+          q: params?.search,
+          county: params?.county,
+          school_type: params?.school_type || undefined,
+          category: params?.category || undefined,
+          page: params?.page,
+          page_size: params?.page_size,
         },
-        ),
+      },
+    ),
 
-    get: (id: string) => api.get<SchoolDetail>(`${BASE}/${id}/`),
+  get: (id: string) => api.get<SchoolDetail>(`${BASE}/${id}/`),
 
-    create: (data: SchoolCreatePayload) =>
-        api.post<SchoolDetail>(BASE + "/", data),
+  create: (data: SchoolCreatePayload) =>
+    api.post<SchoolDetail>(BASE + "/", data),
 
-    update: (id: string, data: SchoolUpdatePayload) =>
+  update: (id: string, data: SchoolUpdatePayload) =>
     api.patch<SchoolDetail>(`${BASE}/${id}/`, data),
+
+  statistics: () => api.get<SchoolStatistics>(`${BASE}/statistics/`),
 };
 
 export default schoolsAPI;
