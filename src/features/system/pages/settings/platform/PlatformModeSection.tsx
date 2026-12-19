@@ -1,5 +1,5 @@
 // src/features/system/pages/settings/platform/PlatformModeSection.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BoltIcon,
   CheckCircleIcon,
@@ -9,12 +9,15 @@ import {
   ShieldExclamationIcon,
   CalendarDaysIcon,
   FlagIcon,
+  ArrowUpTrayIcon,
+  PhotoIcon,
 } from "@heroicons/react/24/outline";
 import { Button, Input, useToast } from "../../../../../components/ui";
 import { type PlatformMode } from "../../../../../api/branding";
 import { normalizeError } from "../../../../../api/client";
 import { SettingsSection } from "../SettingsSection";
 import { useSystemBranding } from "./useSystemBranding";
+import { useBranding } from "../../../../../context/BrandingContext";
 import { cn } from "../../../../../lib/cn";
 
 const MODE_CARDS: {
@@ -83,7 +86,8 @@ const MODE_CARDS: {
 ];
 
 export function PlatformModeSection() {
-  const { branding, loading, saving, save } = useSystemBranding(true);
+  const { branding, loading, saving, save, upload } = useSystemBranding(true);
+  const { reload: reloadResolved } = useBranding();
   const { success, error: toastError } = useToast();
 
   const [mode, setMode] = useState<PlatformMode>("normal");
@@ -107,8 +111,27 @@ export function PlatformModeSection() {
     }
     try {
       await save({ mode, mode_label: modeLabel });
+      await reloadResolved();
       setDirty(false);
       success("Platform mode updated");
+    } catch (err) {
+      toastError(normalizeError(err).message);
+    }
+  }
+
+  async function handleModeLogo(
+    field: "mode_logo_light" | "mode_logo_dark",
+    file: File | null,
+  ) {
+    if (!file) return;
+    try {
+      await upload({ [field]: file });
+      await reloadResolved();
+      success(
+        field === "mode_logo_light"
+          ? "Mode logo (light backgrounds) updated"
+          : "Mode logo (dark backgrounds) updated",
+      );
     } catch (err) {
       toastError(normalizeError(err).message);
     }
@@ -123,12 +146,13 @@ export function PlatformModeSection() {
   }
 
   const active = MODE_CARDS.find((m) => m.value === mode) ?? MODE_CARDS[0];
+  const showModeLogos = mode !== "normal";
 
   return (
     <SettingsSection
       icon={BoltIcon}
       title="Platform mode"
-      description="Operational mode for the entire platform. Affects banners and optional visual overrides."
+      description="Operational mode for the entire platform. Optional mode logos replace system logos only while a special mode is active. Does not change each user’s light/dark preference."
     >
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -175,6 +199,33 @@ export function PlatformModeSection() {
           hint="Shown next to the mode in banners and system chrome"
         />
 
+        {/* Mode-only logos (surfaces, not forced theme) */}
+        {showModeLogos && (
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Temporary logos while mode is active
+            </p>
+            <p className="mb-3 text-xs text-slate-500">
+              Shown instead of the default system logos for users on light or
+              dark backgrounds. Leave empty to keep normal logos.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <ModeLogoSlot
+                label="For light backgrounds"
+                url={branding?.mode_logo_light}
+                disabled={saving}
+                onFile={(f) => handleModeLogo("mode_logo_light", f)}
+              />
+              <ModeLogoSlot
+                label="For dark backgrounds"
+                url={branding?.mode_logo_dark}
+                disabled={saving}
+                onFile={(f) => handleModeLogo("mode_logo_dark", f)}
+              />
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center gap-3">
           <div
             className={cn(
@@ -197,5 +248,51 @@ export function PlatformModeSection() {
         </div>
       </div>
     </SettingsSection>
+  );
+}
+
+function ModeLogoSlot({
+  label,
+  url,
+  onFile,
+  disabled,
+}: {
+  label: string;
+  url?: string | null;
+  onFile: (file: File | null) => void;
+  disabled?: boolean;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/30">
+      <div className="mb-2 flex h-14 w-full max-w-[8rem] items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-900">
+        {url ? (
+          <img src={url} alt="" className="max-h-full max-w-full object-contain p-1" />
+        ) : (
+          <PhotoIcon className="h-6 w-6 text-slate-300 dark:text-slate-600" />
+        )}
+      </div>
+      <p className="mb-2 text-center text-xs font-medium text-slate-800 dark:text-slate-200">
+        {label}
+      </p>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => inputRef.current?.click()}
+        className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-medium text-slate-600 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-600"
+      >
+        <ArrowUpTrayIcon className="h-3.5 w-3.5" />
+        {url ? "Replace" : "Upload"}
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+        className="hidden"
+        disabled={disabled}
+        onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+      />
+    </div>
   );
 }

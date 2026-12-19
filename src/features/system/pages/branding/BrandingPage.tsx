@@ -6,6 +6,8 @@ import { isSystemRoot } from "../settings/isSystemRoot";
 import { PlatformBrandingSection } from "../settings/platform/PlatformBrandingSection";
 import { PlatformModeSection } from "../settings/platform/PlatformModeSection";
 import { PlatformBannerSection } from "../settings/platform/PlatformBannerSection";
+import { PlatformLayoutSection } from "../settings/platform/PlatformLayoutSection";
+import { PlatformLoginSection } from "../settings/platform/PlatformLoginSection";
 
 export default function BrandingPage() {
     const { currentUser } = useAuth();
@@ -20,11 +22,7 @@ export default function BrandingPage() {
             />
             <p className="text-sm text-slate-600 dark:text-slate-400">
             Your account is signed in, but it does not currently resolve as{" "}
-            <strong>System Root</strong>. Check that an active role named{" "}
-            <code className="rounded bg-slate-100 px-1 text-xs dark:bg-slate-800">
-                System Root
-            </code>{" "}
-            is assigned (or that the user is a superuser).
+            <strong>System Root</strong>.
             </p>
             <p className="text-xs text-slate-400">
             Roles on this session:{" "}
@@ -46,7 +44,7 @@ export default function BrandingPage() {
         <div className="space-y-6">
         <PageHeader
             title="Platform branding"
-            description="System logos, default colours, operational mode, and the global banner. Schools inherit these when they have not set their own."
+            description="System logos, colours, layout, operational mode, banner, and login surface. Light/dark theme stays a personal user preference — you only supply assets for both."
         />
 
         <section className="relative overflow-hidden rounded-2xl border border-indigo-200/80 bg-linear-to-br from-indigo-50/80 via-white to-slate-50 p-5 shadow-sm dark:border-indigo-900/50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 sm:p-6">
@@ -56,8 +54,9 @@ export default function BrandingPage() {
                 System Root only
             </p>
             <p className="max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-                Changes apply platform-wide via resolved branding. Login, sidebar,
-                and chrome pick up logos and primary colour after save.
+                Changes apply platform-wide via resolved branding. After save,
+                chrome reloads tokens and logos without forcing any user’s light or
+                dark preference.
             </p>
             </div>
         </section>
@@ -66,9 +65,11 @@ export default function BrandingPage() {
             <div className="xl:col-span-2">
             <PlatformBrandingSection />
             </div>
+            <PlatformLayoutSection />
             <PlatformModeSection />
             <PlatformBannerSection />
+            <PlatformLoginSection />
         </div>
         </div>
     );
-}
+    }

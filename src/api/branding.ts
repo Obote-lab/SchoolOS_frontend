@@ -33,6 +33,43 @@ export interface ColourTokens {
   [key: string]: string | undefined;
 }
 
+
+// Add to src/api/branding.ts
+
+export interface SchoolBranding {
+  id: string;
+  school: string;
+  logo_light: string | null;
+  logo_dark: string | null;
+  logo_square: string | null;
+  favicon: string | null;
+  colour_tokens: ColourTokens;
+  typography: Record<string, unknown>;
+  density: Density | "";
+  border_radius_px: number | null;
+  welcome_message: string;
+  local_banner_enabled: boolean;
+  local_banner_text: string;
+  local_banner_level: BannerLevel;
+  use_system_theme: boolean;
+  suppress_in_exam_mode: boolean;
+  version: number;
+  updated_at: string;
+}
+
+export interface SchoolBrandingUpdate {
+  colour_tokens?: ColourTokens;
+  density?: Density | "";
+  border_radius_px?: number | null;
+  welcome_message?: string;
+  local_banner_enabled?: boolean;
+  local_banner_text?: string;
+  local_banner_level?: BannerLevel;
+  use_system_theme?: boolean;
+  suppress_in_exam_mode?: boolean;
+}
+
+
 export interface SystemBranding {
   id: string;
   logo_light: string | null;
@@ -145,6 +182,26 @@ export const brandingAPI = {
     api.post<SystemBranding>(`${BASE}/system/set-mode/`, {
       mode,
       mode_label: mode_label ?? "",
+    }),
+
+  // inside brandingAPI:
+  getSchool: (schoolId: string) =>
+    api.get<SchoolBranding>(`${BASE}/schools/${schoolId}/`),
+
+  updateSchool: (schoolId: string, data: SchoolBrandingUpdate) =>
+    api.patch<SchoolBranding>(`${BASE}/schools/${schoolId}/`, data),
+
+  uploadSchoolAssets: (schoolId: string, files: Record<string, File>) => {
+    const form = new FormData();
+    Object.entries(files).forEach(([key, file]) => {
+      if (file) form.append(key, file);
+    });
+    return api.patch<SchoolBranding>(`${BASE}/schools/${schoolId}/`, form);
+  },
+
+  applyPreset: (schoolId: string, presetId: string) =>
+    api.post<SchoolBranding>(`${BASE}/schools/${schoolId}/apply-preset/`, {
+      preset_id: presetId,
     }),
 };
 
