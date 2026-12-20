@@ -103,7 +103,14 @@ export function AccountSection() {
         )}
       </div>
 
-      <div className="mt-5">
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Link
+          to="/system/profile"
+          className="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium text-white transition hover:opacity-90"
+          style={{ backgroundColor: primary }}
+        >
+          Edit profile
+        </Link>
         <Link
           to="/change-password"
           className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"

@@ -46,7 +46,9 @@ import SystemAdminsPage from "./features/system/pages/administrators/SystemAdmin
 import RegionalAdminsPage from "./features/system/pages/administrators/RegionalAdminsPage";
 import PrincipalsPage from "./features/system/pages/administrators/PrincipalsPage";
 
-// under /system:
+import RootProfilePage from "./features/system/pages/profile/RootProfilePage";
+
+
 
 
 
@@ -82,6 +84,7 @@ export default function App() {
           <Route path="schools/at-risk" element={<AtRiskSchoolsPage />} />
           <Route path="schools/:id" element={<SchoolDetailPage />} />
           {/* Users */}
+          <Route path="profile" element={<RootProfilePage />} />;
           <Route path="users" element={<UsersPage />} />
           <Route path="users" element={<UsersLayout />}>
             <Route index element={<AllUsersPage />} />
